@@ -40,12 +40,18 @@ Dated and labeled where they appear, in `RESULTS.md` sections 4 and 7 to 10. Non
 
 ## Seals
 
-Analysis plan, harmonized label space, primary and secondary metrics, calibration and subgroup analyses, and bootstrap design were committed before the first model was fitted.
+| Seal | Covers | Committed | Reader check |
+|---|---|---|---|
+| `preregistration/SEAL.json` | SHA-256 of `preregistration/PREREGISTRATION.md` (analysis plan: label space, primary and secondary metrics, calibration and subgroup analyses, bootstrap design), `configs/preregistered_protocol.json`, `data/derived/preregistration/harmonized_labels.json` (label manifest) | 2026-07-16T22:52:18-04:00, before any model was fitted | SHA-256 of each file against the seal; `uv run pytest tests/test_integrity.py` |
+| `results/EVALUATION_SEAL.json` | SHA-256 of `results/evaluation_choices.json`: selected checkpoints, per-label thresholds, one temperature per architecture, from fold 9 alone | before the single inference pass over the protected cohorts | SHA-256 of `results/evaluation_choices.json` against `choices_sha256`; checkpoint and store digests inside it not checkable without retrain |
+| `results/inference_receipts/` | SHA-256 of every sealed prediction file, ensemble, target array and selected checkpoint | at each cohort's inference pass | digests only; prediction files not committed |
 
-- `preregistration/SEAL.json`: registration commit and SHA-256 digests of the analysis plan, machine-readable protocol, and label manifest.
-- `results/EVALUATION_SEAL.json`: selected checkpoints, per-label operating thresholds, one scalar temperature per architecture, all derived from fold 9 alone. Committed before the single inference pass over the protected cohorts.
-
-Training, protected inference, and analysis refuse to run unless the seals verify, against working-tree files and, where an object store holding the sealed commits is present, against sealed blob content. Both seals record `history_rewritten: true`. The seal files and their history are local and mutable, and nothing is externally notarized. `METHODOLOGY.md` section 1 states the coverage of each check.
+| Property | Value |
+|---|---|
+| Guards | `src/ecg_clinical/integrity.py`, run by training, protected inference and analysis |
+| `history_rewritten` | `true` in both seals; sealed commits not in published history, so a clone checks working-tree digests only |
+| External anchoring | none; seal files and history local and mutable |
+| Coverage of each check | `METHODOLOGY.md` section 1 |
 
 ## Layout
 
@@ -92,7 +98,7 @@ Open access under CC BY 4.0, no credentialed access required. No dataset file is
 
 ## Limitations
 
-Headline labels were selected by a support rule requiring adequate counts in all three cohorts, so the estimand is conditional on diagnoses common to all three hospitals. S4D is a portability fallback for environments without the CUDA kernel extension full S4 requires, and is not evidence about full S4. No clinical deployment claim is made. Full section: `RESULTS.md` section 12.
+Headline labels were selected by a support rule requiring adequate counts in all three cohorts, so the estimand is conditional on diagnoses common to all three hospitals. The external drop combines differences in population, country, recording era, device and annotation convention; it is not attributable to hospital alone. Annotation convention, demonstrated case: sinus rhythm labels 83% of PTB-XL fold-10 records (1,822/2,198) and 18% of each external cohort (1,826/10,247 Chapman-Shaoxing, 6,299/34,905 Ningbo; `METHODOLOGY.md` sections 3 and 5); dropping it from the 13-label macro moves the xResNet1d101 Chapman-Shaoxing drop from -0.0452 to -0.0415 (`RESULTS.md` section 7). S4D is a portability fallback for environments without the CUDA kernel extension full S4 requires, and is not evidence about full S4. No clinical deployment claim is made. Full section: `RESULTS.md` section 12.
 
 ## Benchmark context
 

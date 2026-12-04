@@ -316,6 +316,8 @@ Macro per-label expected calibration error by rung:
 - Selection on fold 9 for both architectures, the registered rule.
 - S4D is an extension-free diagonal portability fallback at the published ECG block scale (full S4 requires a CUDA Cauchy kernel unsupported on this hardware). Not the full S4 model that produced 0.9417; no number here reproduces or compares to that result.
 - Headline 13-label set chosen by label support in fold 10 and both external cohorts. Three sparse trained targets reported separately, never in a headline metric.
+- External drop combines differences in population, country, recording era, device and annotation convention; not attributable to hospital alone.
+- Annotation convention, demonstrated case: sinus rhythm labels 83% of PTB-XL fold-10 records (1,822/2,198) and 18% of each external cohort (1,826/10,247 Chapman-Shaoxing, 6,299/34,905 Ningbo; `METHODOLOGY.md` sections 3 and 5). Dropping it from the 13-label macro moves the xResNet1d101 Chapman-Shaoxing drop from -0.0452 to -0.0415 (section 7).
 - Micro-AUROC and pooled ECE mix labels of differing prevalence; secondary throughout. Primary claims rest on macro quantities over a fixed label set.
 - Subgroup macro-AUROC eligible-label counts, age stratification: 4 (PTB-XL fold 10), 7 (Chapman-Shaoxing), 14 (Ningbo). Comparable within a cohort only; no cross-cohort subgroup comparison made.
 - Deviation 001 (PTB-XL sex subgroups): registration generator read `sex=0` as female (dataset codes 0 as male). Found after registration, before fold-10/external inference. Analysis maps the encoding correctly; every PTB-XL sex row carries a correction flag. Only the row names for two PTB-XL sex rows were affected.
